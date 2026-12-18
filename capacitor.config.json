@@ -1,0 +1,11 @@
+{
+  "appId": "ma.nooralsalah.app",
+  "appName": "نور الصلاة",
+  "webDir": ".",
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_icon_config_sample",
+      "iconColor": "#C9A227"
+    }
+  }
+}

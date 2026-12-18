@@ -1,0 +1,145 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>نور الصلاة</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;background:#06231f;color:#f5efe0}
+.hero{position:relative;height:300px;background:url(mosque.jpg) center/cover}
+.hero:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent,#06231f)}
+.hero div{position:absolute;z-index:1;bottom:14px;right:18px;left:18px}
+h1{margin:0;font-size:38px;color:#fff;text-shadow:0 2px 12px #000}.sub{color:#f3d27a}
+main{padding:16px 16px 90px;max-width:640px;margin:auto}
+.card{background:#0b352e;border:1px solid #1d5a4d;border-radius:18px;padding:16px;margin:12px 0}
+.next{text-align:center}.next b{font-size:34px;color:#f3d27a}.count{font-size:30px;direction:ltr}
+.row{display:flex;justify-content:space-between;padding:13px 6px;border-bottom:1px solid #174a40;font-size:19px}
+.row.on{color:#f3d27a;font-weight:800}.time{direction:ltr}
+nav{position:fixed;bottom:0;right:0;left:0;background:#041a17;display:flex;z-index:5}
+nav button{flex:1;background:none;border:0;color:#cfe8dd;padding:14px 2px;font-size:15px}
+nav button.on{color:#f3d27a;font-weight:800}
+section{display:none}section.on{display:block}
+select,button.act{width:100%;padding:13px;border-radius:12px;border:1px solid #2a6b5b;background:#0e443a;color:#fff;font-size:17px;margin:6px 0}
+.dhikr{font-size:21px;line-height:2}.cnt{width:74px;height:74px;border-radius:50%;border:0;background:#c9a227;color:#06231f;font-size:24px;font-weight:800}
+.done{opacity:.45}.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{flex:1;padding:11px;border-radius:12px;border:1px solid #2a6b5b;background:#0e443a;color:#fff}
+.tabs button.on{background:#c9a227;color:#06231f;font-weight:800}
+.big{width:210px;height:210px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#1d7a63,#0b352e);color:#fff;font-size:52px;display:block;margin:22px auto}
+.compass{width:240px;height:240px;border:3px solid #c9a227;border-radius:50%;margin:20px auto;position:relative}
+.arrow{position:absolute;inset:0;display:grid;place-items:start center;font-size:54px;color:#f3d27a;transition:.5s}
+small{color:#a9cabe;line-height:1.8}
+</style></head><body>
+<header class="hero"><div><h1>نور الصلاة</h1><div class="sub">مسجد الحسن الثاني — الدار البيضاء</div><div id="dates"></div></div></header>
+<main>
+<section id="home" class="on">
+ <div class="card next"><div>الصلاة القادمة</div><b id="nextName">—</b><div class="count" id="count">--:--:--</div><div id="clock"></div></div>
+ <select id="city"></select>
+ <div class="card" id="times"></div>
+ <button class="act" onclick="playAdhan()">🔊 تشغيل الأذان</button>
+ <button class="act" onclick="enableNotifs()">🔔 تفعيل تنبيهات الصلاة</button>
+ <div class="card"><b>نص الأذان</b><p class="dhikr">الله أكبر، الله أكبر، الله أكبر، الله أكبر، أشهد أن لا إله إلا الله، أشهد أن لا إله إلا الله، أشهد أن محمدًا رسول الله، أشهد أن محمدًا رسول الله، حي على الصلاة، حي على الصلاة، حي على الفلاح، حي على الفلاح، الله أكبر، الله أكبر، لا إله إلا الله.</p>
+ <small>دعاء ما بعد الأذان: اللهم رب هذه الدعوة التامة والصلاة القائمة آت محمدًا الوسيلة والفضيلة وابعثه مقامًا محمودًا الذي وعدته.</small></div>
+</section>
+<section id="adhkar"><div class="tabs" id="tabs"></div><div id="list"></div>
+<button class="act" onclick="resetAdhkar()">إعادة تعيين العدّادات</button></section>
+<section id="tasbih"><select id="word"><option>سبحان الله</option><option>الحمد لله</option><option>الله أكبر</option><option>لا إله إلا الله</option><option>أستغفر الله</option></select>
+<button class="big" id="big" onclick="tap()">0</button><button class="act" onclick="n=0;big.textContent=0">تصفير</button></section>
+<section id="qibla"><div class="card" style="text-align:center"><h2>اتجاه القبلة</h2>
+<div class="compass"><div class="arrow" id="arrow">⬆</div></div><b id="qdeg"></b>
+<p><small>السهم يشير لاتجاه القبلة بالنسبة للشمال. وجّه أعلى هاتفك نحو الشمال ثم اتبع السهم.</small></p></div></section>
+<section id="settings"><div class="card"><h2>الإعدادات</h2>
+<label>طريقة الحساب</label><select id="method"><option value="19,17">المغرب</option><option value="18,17">رابطة العالم الإسلامي</option><option value="18.5,90">أم القرى</option><option value="19.5,17.5">مصر</option><option value="15,15">ISNA</option></select>
+<label>مذهب العصر</label><select id="asr"><option value="1">الجمهور</option><option value="2">الحنفي</option></select>
+<button class="act" onclick="locate()">📍 تحديد موقعي</button><p><small id="locinfo"></small></p></div></section>
+</main>
+<nav>
+<button class="on" onclick="show('home',this)">الرئيسية</button><button onclick="show('adhkar',this)">الأذكار</button>
+<button onclick="show('tasbih',this)">المسبحة</button><button onclick="show('qibla',this)">القبلة</button><button onclick="show('settings',this)">الإعدادات</button></nav>
+<script>
+const CITIES=[["الدار البيضاء",33.5731,-7.5898],["الرباط",34.0209,-6.8416],["مراكش",31.6295,-7.9811],["أكادير",30.4278,-9.5981],["طنجة",35.7595,-5.8340],["فاس",34.0181,-5.0078],["مكة المكرمة",21.4225,39.8262],["المدينة المنورة",24.4672,39.6111],["القاهرة",30.0444,31.2357],["دبي",25.2048,55.2708],["إسطنبول",41.0082,28.9784]];
+let lat=+localStorage.lat||33.5731,lng=+localStorage.lng||-7.5898,times={},n=0;
+const city=document.getElementById('city');
+CITIES.forEach((c,i)=>city.add(new Option(c[0],i)));
+city.onchange=()=>{lat=CITIES[city.value][1];lng=CITIES[city.value][2];save();calc()};
+method.onchange=asr.onchange=()=>{save();calc()};
+function save(){localStorage.lat=lat;localStorage.lng=lng;localStorage.method=method.value;localStorage.asr=asr.value}
+if(localStorage.method)method.value=localStorage.method; if(localStorage.asr)asr.value=localStorage.asr;
+const D=Math.PI/180,fix=a=>((a%24)+24)%24;
+function calc(){const now=new Date(),y=now.getFullYear(),m=now.getMonth()+1,d=now.getDate();
+let jd=Date.UTC(y,m-1,d)/864e5+2440587.5,tz=-now.getTimezoneOffset()/60;
+const Dd=jd-2451545,g=(357.529+.98560028*Dd)%360,q=(280.459+.98564736*Dd)%360;
+const L=(q+1.915*Math.sin(g*D)+.02*Math.sin(2*g*D))%360,e=23.439-.00000036*Dd;
+let RA=Math.atan2(Math.cos(e*D)*Math.sin(L*D),Math.cos(L*D))/D/15;RA=fix(RA);
+const decl=Math.asin(Math.sin(e*D)*Math.sin(L*D))/D,eqt=q/15-RA;
+const noon=fix(12+tz-lng/15-eqt);
+const hourAngle=(ang)=>{const c=(-Math.sin(ang*D)-Math.sin(decl*D)*Math.sin(lat*D))/(Math.cos(decl*D)*Math.cos(lat*D));return Math.acos(Math.max(-1,Math.min(1,c)))/D/15};
+const [fa,ia]=method.value.split(',').map(Number);
+const asrAng=Math.atan(1/(+asr.value+Math.tan(Math.abs(lat-decl)*D)))/D;
+const asrT=noon+(()=>{const c=(Math.sin(asrAng*D)-Math.sin(decl*D)*Math.sin(lat*D))/(Math.cos(decl*D)*Math.cos(lat*D));return Math.acos(Math.max(-1,Math.min(1,c)))/D/15})();
+times={الفجر:noon-hourAngle(fa),الشروق:noon-hourAngle(.833),الظهر:noon,العصر:asrT,المغرب:noon+hourAngle(.833),العشاء:ia>30?noon+hourAngle(.833)+1.5:noon+hourAngle(ia)};
+render();qiblaCalc()}
+const fmt=h=>{h=fix(h);let H=Math.floor(h),M=Math.round((h-H)*60);if(M==60){H++;M=0}return String(H%24).padStart(2,'0')+':'+String(M).padStart(2,'0')};
+function render(){const now=new Date(),cur=now.getHours()+now.getMinutes()/60+now.getSeconds()/3600;
+let entries=Object.entries(times),next=entries.find(([k,v])=>v>cur&&k!=='الشروق')||['الفجر',times.الفجر+24];
+nextName.textContent=next[0]+' '+fmt(next[1]);
+let diff=(next[1]-cur)*3600;count.textContent=[diff/3600,diff/60%60,diff%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join(':');
+clock.textContent=now.toLocaleTimeString('ar-MA');
+document.getElementById('times').innerHTML=entries.map(([k,v])=>`<div class="row ${k===next[0]?'on':''}"><span>${k}</span><span class="time">${fmt(v)}</span></div>`).join('');
+dates.innerHTML=now.toLocaleDateString('ar-MA',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'<br>'+new Intl.DateTimeFormat('ar-MA-u-ca-islamic',{day:'numeric',month:'long',year:'numeric'}).format(now)}
+setInterval(render,1000);
+function qiblaCalc(){const kLat=21.4225*D,kLng=39.8262*D,dL=kLng-lng*D;
+let b=Math.atan2(Math.sin(dL),Math.cos(lat*D)*Math.tan(kLat)-Math.sin(lat*D)*Math.cos(dL))/D;b=(b+360)%360;
+arrow.style.transform=`rotate(${b}deg)`;qdeg.textContent=Math.round(b)+'° من الشمال'}
+function show(id,btn){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));
+document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b===btn))}
+function locate(){navigator.geolocation?.getCurrentPosition(p=>{lat=p.coords.latitude;lng=p.coords.longitude;save();calc();locinfo.textContent='تم تحديد موقعك: '+lat.toFixed(3)+', '+lng.toFixed(3)},()=>locinfo.textContent='تعذّر تحديد الموقع')}
+let audio;function playAdhan(){if(audio&&!audio.paused){audio.pause();return}
+audio=new Audio('https://www.islamcan.com/audio/adhan/azan1.mp3');audio.play().catch(()=>alert('تعذّر تشغيل الصوت، تحقق من الاتصال'))}
+async function enableNotifs(){const LN=window.Capacitor?.Plugins?.LocalNotifications;
+if(!LN){alert('التنبيهات تعمل داخل تطبيق Android بعد التثبيت');return}
+await LN.requestPermissions();const now=new Date();let id=1;const notifs=[];
+for(const [name,h] of Object.entries(times)){if(name==='الشروق')continue;
+let at=new Date(now);at.setHours(Math.floor(h),Math.round((h%1)*60),0,0);if(at<now)at.setDate(at.getDate()+1);
+notifs.push({id:id++,title:'حان وقت صلاة '+name,body:'الله أكبر، الله أكبر',schedule:{at},sound:'adhan.wav'})}
+await LN.schedule({notifications:notifs});alert('تم تفعيل تنبيهات الصلوات الخمس')}
+function tap(){n++;big.textContent=n;if(navigator.vibrate)navigator.vibrate(15)}
+const ADHKAR={
+"الصباح":[["آية الكرسي: ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ ۚ لَا تَأْخُذُهُۥ سِنَةٌۭ وَلَا نَوْمٌۭ ۚ لَّهُۥ مَا فِى ٱلسَّمَٰوَٰتِ وَمَا فِى ٱلْأَرْضِ ۗ مَن ذَا ٱلَّذِى يَشْفَعُ عِندَهُۥٓ إِلَّا بِإِذْنِهِۦ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَىْءٍۢ مِّنْ عِلْمِهِۦٓ إِلَّا بِمَا شَآءَ ۚ وَسِعَ كُرْسِيُّهُ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضَ ۖ وَلَا يَـُٔودُهُۥ حِفْظُهُمَا ۚ وَهُوَ ٱلْعَلِىُّ ٱلْعَظِيمُ",1],
+["أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير",1],
+["اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت، وإليك النشور",1],
+["سيد الاستغفار: اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك عليّ، وأبوء بذنبي فاغفر لي، فإنه لا يغفر الذنوب إلا أنت",1],
+["رضيت بالله ربًا، وبالإسلام دينًا، وبمحمد ﷺ نبيًا",3],
+["بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم",3],
+["حسبي الله لا إله إلا هو، عليه توكلت وهو رب العرش العظيم",7],
+["سبحان الله وبحمده",100],["أستغفر الله وأتوب إليه",100],
+["لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير",10],
+["اللهم صلِّ وسلم على نبينا محمد",10]],
+"المساء":[["أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير",1],
+["اللهم بك أمسينا، وبك أصبحنا، وبك نحيا، وبك نموت، وإليك المصير",1],
+["أعوذ بكلمات الله التامات من شر ما خلق",3],
+["رضيت بالله ربًا، وبالإسلام دينًا، وبمحمد ﷺ نبيًا",3],
+["بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم",3],
+["حسبي الله لا إله إلا هو، عليه توكلت وهو رب العرش العظيم",7],
+["سبحان الله وبحمده",100],["أستغفر الله وأتوب إليه",100],
+["اللهم صلِّ وسلم على نبينا محمد",10]],
+"الليل":[["باسمك اللهم أموت وأحيا",1],
+["اللهم قني عذابك يوم تبعث عبادك",3],
+["سبحان الله",33],["الحمد لله",33],["الله أكبر",34],
+["قراءة سورة الملك قبل النوم",1],
+["خواتيم سورة البقرة: آمَنَ الرَّسُولُ بِمَا أُنزِلَ إِلَيْهِ مِن رَّبِّهِ وَالْمُؤْمِنُونَ ۚ كُلٌّ آمَنَ بِاللَّهِ وَمَلَائِكَتِهِ وَكُتُبِهِ وَرُسُلِهِ لَا نُفَرِّقُ بَيْنَ أَحَدٍ مِّن رُّسُلِهِ ۚ وَقَالُوا سَمِعْنَا وَأَطَعْنَا ۖ غُفْرَانَكَ رَبَّنَا وَإِلَيْكَ الْمَصِيرُ",1],
+["جمع الكفين والنفث فيهما وقراءة الإخلاص والفلق والناس ثلاث مرات ومسح الجسد",3]],
+"الفجر":[["اللهم إني أسألك علمًا نافعًا، ورزقًا طيبًا، وعملًا متقبلًا",1],
+["لا إله إلا الله وحده لا شريك له، له الملك وله الحمد يحيي ويميت وهو على كل شيء قدير",10],
+["اللهم أجرني من النار",7],
+["سبحان الله وبحمده، سبحان الله العظيم",100],
+["أستغفر الله الذي لا إله إلا هو الحي القيوم وأتوب إليه",3],
+["اللهم صلِّ وسلم على نبينا محمد",10]]};
+let cat='الصباح',state=JSON.parse(localStorage.adhkar||'{}');
+const tabs=document.getElementById('tabs');
+Object.keys(ADHKAR).forEach(k=>{let b=document.createElement('button');b.textContent='أذكار '+k;
+b.onclick=()=>{cat=k;draw()};b.dataset.k=k;tabs.append(b)});
+function draw(){[...tabs.children].forEach(b=>b.classList.toggle('on',b.dataset.k===cat));
+list.innerHTML=ADHKAR[cat].map(([t,c],i)=>{let left=state[cat+i]??c;
+return `<div class="card ${left===0?'done':''}"><p class="dhikr">${t}</p>
+<div style="display:flex;justify-content:space-between;align-items:center"><span>التكرار: ${c}</span>
+<button class="cnt" onclick="dec(${i},${c})">${left}</button></div></div>`}).join('')}
+function dec(i,c){let left=state[cat+i]??c;if(left>0)left--;state[cat+i]=left;
+localStorage.adhkar=JSON.stringify(state);if(navigator.vibrate)navigator.vibrate(10);draw()}
+function resetAdhkar(){state={};localStorage.adhkar='{}';draw()}
+calc();draw();
+</script></body></html>
